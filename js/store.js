@@ -26,9 +26,16 @@ function blankData() {
   };
 }
 
+/* تاریخ را به فرم استاندارد 'YYYY/MM/DD' با صفرِ پر برمی‌گرداند؛ نامعتبر → fallback */
+function canonDate(s, fb) {
+  const p = parseJ(s);
+  if (!p || p.m < 1 || p.m > 12 || p.d < 1 || p.d > jMonthLen(p.y, p.m)) return fb;
+  return p.y + '/' + pad2(p.m) + '/' + pad2(p.d);
+}
+
 function normEntry(e) {
   return {
-    id: e.id || uid(), date: toEn(e.date) || todayJ(),
+    id: e.id || uid(), date: canonDate(e.date, todayJ()),
     pages: num(e.pages), meter: num(e.meter), hours: num(e.hours),
     cooler: num(e.cooler), chand: num(e.chand), halogen: num(e.halogen), linear: num(e.linear),
     desc: String(e.desc || '')
@@ -52,7 +59,7 @@ function normalize(raw) {
       created: num(p.created) || (Date.now() - (raw.projects.length - i) * 1000),
       name: String(p.name || '').trim() || 'بی‌نام',
       client: String(p.client || ''), phone: String(p.phone || ''), address: String(p.address || ''),
-      start: toEn(p.start || ''), status: p.status === 'done' ? 'done' : 'active',
+      start: canonDate(p.start, ''), status: p.status === 'done' ? 'done' : 'active',
       note: String(p.note || ''), pinned: !!p.pinned, prices: pr,
       entries: (Array.isArray(p.entries) ? p.entries : []).map(normEntry)
     };
@@ -68,13 +75,13 @@ function normalize(raw) {
     let pid = r.pid;
     if (pid == null) { const hit = d.projects.find(p => p.name === String(r.source || '').trim()); pid = hit ? hit.id : ''; }
     return {
-      id: r.id || uid(), pid: pidOf(pid), source: String(r.source || ''), date: toEn(r.date) || '',
+      id: r.id || uid(), pid: pidOf(pid), source: String(r.source || ''), date: canonDate(r.date, ''),
       amount: num(r.amount), method: String(r.method || ''), desc: String(r.desc || '')
     };
   });
 
   d.costs = (raw.costs || []).map(c => ({
-    id: c.id || uid(), pid: pidOf(c.pid), cat: String(c.cat || 'متفرقه'), date: toEn(c.date) || '',
+    id: c.id || uid(), pid: pidOf(c.pid), cat: String(c.cat || 'متفرقه'), date: canonDate(c.date, ''),
     amount: num(c.amount), desc: String(c.desc || '')
   }));
 
@@ -87,7 +94,7 @@ function normalize(raw) {
       sid = st.id;
     }
     return {
-      id: w.id || uid(), sid: sid, pid: pidOf(w.pid), date: toEn(w.date) || '', amount: num(w.amount),
+      id: w.id || uid(), sid: sid, pid: pidOf(w.pid), date: canonDate(w.date, ''), amount: num(w.amount),
       kind: w.kind === 'advance' ? 'advance' : 'salary', desc: String(w.desc || '')
     };
   });
@@ -95,6 +102,22 @@ function normalize(raw) {
   const cats = Array.isArray(raw.costCats) ? raw.costCats.map(String) : DEFAULT_CATS.slice();
   d.costs.forEach(c => { if (!cats.includes(c.cat)) cats.push(c.cat); });
   d.costCats = cats.filter((c, i) => c && cats.indexOf(c) === i);
+
+  /* آی‌دی‌ها را رشته‌ای و یکتا کن تا lookupهای === و ویرایش/حذف درست کار کنند */
+  const fixIds = arr => {
+    const seen = new Set();
+    arr.forEach(x => {
+      x.id = (x.id == null || x.id === '') ? uid() : String(x.id);
+      if (seen.has(x.id)) x.id = uid();
+      seen.add(x.id);
+    });
+  };
+  fixIds(d.projects);
+  d.projects.forEach(p => fixIds(p.entries));
+  fixIds(d.staff); fixIds(d.receipts); fixIds(d.costs); fixIds(d.wages);
+  const fixPid = x => { x.pid = (x.pid == null || x.pid === '') ? '' : String(x.pid); };
+  d.receipts.forEach(fixPid); d.costs.forEach(fixPid);
+  d.wages.forEach(w => { fixPid(w); w.sid = (w.sid == null || w.sid === '') ? '' : String(w.sid); });
   return d;
 }
 
@@ -109,8 +132,12 @@ function loadData() {
 }
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch (e) { toast('حافظه گوشی پره؛ یه بکاپ بگیر'); }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch (e) {
+    /* پیام خطا با تأخیر می‌آید تا روی پیام «ثبت شد» همان لحظه ننشیند و گم نشود */
+    setTimeout(() => toast('⚠️ ذخیره انجام نشد — حافظه گوشی پره؛ بکاپ بگیر و فضا خالی کن'), 2400);
+    return false;
+  }
 }
 
 /* ─── دسترسی و کمکی‌ها ─── */

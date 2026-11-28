@@ -332,7 +332,7 @@ function invoiceHTML(p, showMoney, detail) {
   const hasH = p.entries.some(e => e.hours > 0);
   const head = `<tr><th>ردیف</th><th>تاریخ</th>${detail ? '<th>شرح</th>' : ''}<th>صفحه</th><th>متراژ</th><th>روکار</th>` +
     `${hasH ? '<th>ساعت</th>' : ''}${itemKeys.map(k => `<th>${ITEMS[k].label}</th>`).join('')}${showMoney ? '<th>مبلغ (تومان)</th>' : ''}</tr>`;
-  const rows = p.entries.map((e, i) => {
+  const rows = p.entries.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).map((e, i) => {
     const a = entryAmount(e, pr);
     return `<tr><td>${faN(i + 1)}</td><td>${faD(e.date)}</td>${detail ? `<td>${esc(e.desc)}</td>` : ''}` +
       `<td>${e.pages ? faN(e.pages) : '—'}</td><td>${e.pages ? faN(e.pages * 3) : '—'}</td><td>${e.meter ? dec(e.meter) : '—'}</td>` +
@@ -350,6 +350,6 @@ function invoiceHTML(p, showMoney, detail) {
     <div class="sub">${p.client ? esc(p.client) + ' • ' : ''}تاریخ تنظیم: ${faD(todayJ())}</div>
     <table><thead>${head}</thead><tbody>${rows || `<tr><td colspan="9">ثبتی نیست</td></tr>`}</tbody></table>
     <div class="inv-tot2">جمع کار: ${qty || '—'}</div>
-    ${showMoney ? `<div class="inv-tot">مبلغ کل: ${st.priced ? faN(st.amount) + ' تومان' : 'نامعلوم'}</div>` : ''}
+    ${showMoney ? `<div class="inv-tot">مبلغ کل: ${!st.priced ? 'نامعلوم' : faN(st.amount) + ' تومان' + (st.complete ? '' : ' (ناقص — بعضی ردیف‌ها قیمت ندارند)')}</div>` : ''}
     <div class="inv-note">این صورت، مقادیر کار انجام‌شده است.</div>`;
 }

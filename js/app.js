@@ -48,11 +48,12 @@ function buildEntryItems(vals) {
     `<input class="input" id="si-${k}" inputmode="decimal" autocomplete="off" placeholder="۰" value="${v[k] ? dec(v[k]) : ''}" oninput="updateEntryPreview()"></div>`).join('');
 }
 function readEntryForm() {
+  const r2 = n => Math.round(n * 100) / 100; // همان دقتی که نمایش داده می‌شود، تا مبلغ فاکتور با عدد چاپی جور باشد
   const f = {
-    pages: num($('sePages').value), meter: num($('seMeter').value),
-    hours: num($('seHours').value), desc: $('seDesc').value.trim()
+    pages: num($('sePages').value), meter: r2(num($('seMeter').value)),
+    hours: r2(num($('seHours').value)), desc: $('seDesc').value.trim()
   };
-  ITEM_KEYS.forEach(k => { const el = $('si-' + k); f[k] = el ? num(el.value) : 0; });
+  ITEM_KEYS.forEach(k => { const el = $('si-' + k); f[k] = el ? r2(num(el.value)) : 0; });
   return f;
 }
 function updateEntryPreview() {
@@ -94,7 +95,8 @@ function openEntrySheet(pid, eid) {
   openSheet('sh-entry');
 }
 function saveEntry() {
-  const pid = ST.ctx.pid, eid = ST.ctx.eid;
+  const eid = ST.ctx.eid;
+  const pid = eid ? ST.ctx.pid : (($('seProj') && $('seProj').value) || ST.ctx.pid);
   const p = findP(pid);
   if (!p) { toast('پروژه پیدا نشد'); return; }
   const f = readEntryForm();
@@ -442,7 +444,7 @@ function shareInvoice() {
   const st = projStats(p);
   const text = `صورت‌کار ${p.name}\n` +
     `متراژ: ${dec(st.area)} متر\n` +
-    `مبلغ کل: ${st.priced ? money(st.amount) : 'نامعلوم'}\n` +
+    `مبلغ کل: ${st.priced ? money(st.amount) + (st.complete ? '' : ' (ناقص — بعضی ردیف‌ها قیمت ندارند)') : 'نامعلوم'}\n` +
     `دریافتی: ${money(st.received)}\n` +
     `مانده: ${st.priced ? money(st.balance) : '—'}`;
   if (navigator.share) navigator.share({ title: 'صورت‌کار ' + p.name, text: text }).catch(() => {});

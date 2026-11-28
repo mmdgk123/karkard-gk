@@ -14,6 +14,7 @@ const faN = n => faD(sep(String(Math.round(+n || 0))));
 const dec = n => faD(String(Math.round((+n || 0) * 100) / 100)).replace('.', '٫');
 const num = v => {
   const s = toEn(v).replace(/[٬,،\s]/g, '').replace('٫', '.').replace(/[^0-9.]/g, '');
+  if ((s.match(/\./g) || []).length > 1) return 0;
   const n = parseFloat(s);
   return isNaN(n) ? 0 : n;
 };

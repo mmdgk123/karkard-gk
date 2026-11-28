@@ -139,6 +139,17 @@ document.addEventListener('input', e => {
   }
 });
 
+/* شیت‌ها را بالای کیبورد نگه می‌دارد: ارتفاع کیبورد در --kb می‌نشیند و CSS شیت از آن کم می‌کند */
+if (window.visualViewport) {
+  const fitKb = () => {
+    const kb = Math.max(0, window.innerHeight - window.visualViewport.height);
+    document.documentElement.style.setProperty('--kb', kb + 'px');
+  };
+  window.visualViewport.addEventListener('resize', fitKb);
+  window.visualViewport.addEventListener('scroll', fitKb);
+  fitKb();
+}
+
 /* جلوگیری از زوم خودکار iOS وقتی کیبورد باز می‌شه (فونت زیر ۱۶ پیکسل زوم می‌کنه) */
 document.addEventListener('focusin', e => {
   const t = e.target;

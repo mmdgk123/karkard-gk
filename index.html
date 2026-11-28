@@ -23,7 +23,7 @@
 try{
   var s=JSON.parse(localStorage.getItem('karkard_v2')||'null')||JSON.parse(localStorage.getItem('karkard_v1')||'null');
   var t=s&&s.settings?s.settings.theme:'dark';
-  var dark=t==='dark'||(t!=='light'&&!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));
+  var dark=t==='light'?false:(t==='auto'?!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):true);
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   if(s&&s.settings&&s.settings.accent)document.documentElement.setAttribute('data-accent',s.settings.accent);
 }catch(e){}
