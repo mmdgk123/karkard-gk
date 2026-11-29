@@ -321,7 +321,7 @@ function renderSettings() {
       <div class="setting-row"><span>به‌روزرسانی برنامه</span><button class="btn btn-ghost btn-sm" onclick="refreshApp()">پاک‌سازی کش</button></div>
       <div class="setting-row"><span>پاک کردن همه داده‌ها</span><button class="btn btn-danger btn-sm" onclick="resetAll()">پاک‌سازی</button></div>
     </section>
-    <p class="foot">کارکرد نسخه ۲.۰ • ساخته‌شده توسط <a href="https://t.me/mmdGK" target="_blank" rel="noopener">mmdGK</a></p>`;
+    <p class="foot">کارکرد نسخه ۲.۱ • ساخته‌شده توسط <a href="https://t.me/mmdGK" target="_blank" rel="noopener">mmdGK</a></p>`;
 }
 
 /* ─── صورت‌کار / فاکتور ─── */

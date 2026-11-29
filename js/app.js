@@ -1,7 +1,7 @@
 /* کارکرد — پنجره‌های ثبت، ذخیره، فاکتور، تنظیمات و راه‌اندازی */
 'use strict';
 
-const PRICE_IDS = { meter: 'ppMeter', linear: 'ppLinear', cooler: 'ppCooler', chand: 'ppChand', halogen: 'ppHalogen', hour: 'ppHour' };
+const PRICE_IDS = { meter: 'ppMeter', linear: 'ppLinear', cooler: 'ppCooler', bazsho: 'ppBazsho', chand: 'ppChand', halogen: 'ppHalogen', hour: 'ppHour' };
 
 /* ─── کمکی‌ها ─── */
 function moneyVal(n) { return n > 0 ? faD(sep(String(Math.round(n)))) : ''; }

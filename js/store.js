@@ -3,10 +3,11 @@
 
 const KEY = 'karkard_v2';
 const OLD_KEY = 'karkard_v1';
-const PRICE_KEYS = ['meter', 'linear', 'cooler', 'chand', 'halogen', 'hour'];
+const PRICE_KEYS = ['meter', 'linear', 'cooler', 'bazsho', 'chand', 'halogen', 'hour'];
 const ITEMS = {
   cooler: { label: 'دریچه کولر', unit: 'عدد', icon: '❄️' },
-  chand: { label: 'دریچه لوستر', unit: 'عدد', icon: '💡' },
+  bazsho: { label: 'دریچه بازشو', unit: 'متر', icon: '🔲' },
+  chand: { label: 'لوستر', unit: 'عدد', icon: '💡' },
   halogen: { label: 'هالوژن', unit: 'عدد', icon: '🔆' },
   linear: { label: 'لاین نوری', unit: 'متر', icon: '➖' }
 };
@@ -37,7 +38,7 @@ function normEntry(e) {
   return {
     id: e.id || uid(), date: canonDate(e.date, todayJ()),
     pages: num(e.pages), meter: num(e.meter), hours: num(e.hours),
-    cooler: num(e.cooler), chand: num(e.chand), halogen: num(e.halogen), linear: num(e.linear),
+    cooler: num(e.cooler), bazsho: num(e.bazsho), chand: num(e.chand), halogen: num(e.halogen), linear: num(e.linear),
     desc: String(e.desc || '')
   };
 }
@@ -167,7 +168,7 @@ function entrySummary(e) {
 // متراژ = صفحه×۳ + متراژ روکار
 function entryAmount(e, pr) {
   return ((e.pages * 3 + e.meter) * pr.meter)
-    + e.cooler * pr.cooler + e.chand * pr.chand + e.halogen * pr.halogen + e.linear * pr.linear
+    + e.cooler * pr.cooler + e.bazsho * pr.bazsho + e.chand * pr.chand + e.halogen * pr.halogen + e.linear * pr.linear
     + e.hours * pr.hour;
 }
 function entryComplete(e, pr) {
@@ -269,13 +270,13 @@ function demoData() {
   const p = {
     id: uid(), created: Date.now(), name: 'ویلای نمونه', client: 'آقای رضایی', phone: '', address: '', start: '1405/05/01',
     status: 'active', note: '', pinned: true,
-    prices: { meter: 220000, cooler: 100000, chand: 100000, halogen: 0, linear: 0, hour: 0 },
+    prices: { meter: 220000, cooler: 100000, bazsho: 0, chand: 100000, halogen: 0, linear: 0, hour: 0 },
     entries: [
       { date: '1405/05/03', pages: 61 },
       { date: '1405/05/17', pages: 10, cooler: 5 },
       { date: '1405/06/03', pages: 67, cooler: 4, chand: 1 },
       { date: '1405/06/07', pages: 20, desc: 'کناف سقف' },
-      { date: '1405/06/10', chand: 7, desc: 'دریچه لوستر' },
+      { date: '1405/06/10', chand: 7, desc: 'لوستر' },
       { date: '1405/06/12', pages: 1 }
     ].map(normEntry)
   };
